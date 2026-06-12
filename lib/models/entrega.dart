@@ -7,6 +7,7 @@ class Entrega {
   final double latitude;
   final double longitude;
   final String dataHora;
+  final String? firebaseKey;
 
   Entrega({
     this.id,
@@ -17,12 +18,27 @@ class Entrega {
     required this.latitude,
     required this.longitude,
     required this.dataHora,
+    this.firebaseKey,
   });
 
-  // Converte objeto Entrega em Map (para salvar no banco)
+  // Para salvar no SQLite (inclui firebaseKey)
   Map<String, Object?> toMap() {
     return {
-      'id': id,
+      if (id != null) 'id': id,
+      'codigo': codigo,
+      'destinatario': destinatario,
+      'endereco': endereco,
+      'status': status,
+      'latitude': latitude,
+      'longitude': longitude,
+      'dataHora': dataHora,
+      // firebaseKey não vai para o Firebase, só para o SQLite
+    };
+  }
+
+  // Para salvar no Firebase (sem id e sem firebaseKey)
+  Map<String, Object?> toFirebaseMap() {
+    return {
       'codigo': codigo,
       'destinatario': destinatario,
       'endereco': endereco,
@@ -33,7 +49,7 @@ class Entrega {
     };
   }
 
-  // Converte Map em objeto Entrega (para ler do banco)
+  // Para ler do SQLite ou Firebase
   factory Entrega.fromMap(Map<String, dynamic> map) {
     return Entrega(
       id: map['id'] as int?,
@@ -41,9 +57,10 @@ class Entrega {
       destinatario: map['destinatario'] as String,
       endereco: map['endereco'] as String,
       status: map['status'] as String,
-      latitude: map['latitude'] as double,
-      longitude: map['longitude'] as double,
+      latitude: (map['latitude'] as num).toDouble(),
+      longitude: (map['longitude'] as num).toDouble(),
       dataHora: map['dataHora'] as String,
+      firebaseKey: map['firebaseKey'] as String?,
     );
   }
 

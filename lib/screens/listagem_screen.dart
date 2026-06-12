@@ -80,7 +80,7 @@ class _ListagemScreenState extends State<ListagemScreen> {
     );
 
     if (confirmar == true) {
-      await DBHelper.excluir(e.id!);
+      await DBHelper.excluir(e.id!, firebaseKey: e.firebaseKey);
       _carregar();
     }
   }
@@ -133,7 +133,7 @@ class _ListagemScreenState extends State<ListagemScreen> {
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withOpacity(0.06),
+                color: const Color(0xFF0F172A).withValues(alpha: 0.06),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -149,7 +149,7 @@ class _ListagemScreenState extends State<ListagemScreen> {
                     Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -188,7 +188,7 @@ class _ListagemScreenState extends State<ListagemScreen> {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: color.withOpacity(0.1),
+                        color: color.withValues(alpha: 0.1),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(

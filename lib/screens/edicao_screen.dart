@@ -150,6 +150,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
           latitude: _posicaoAtual!.latitude,
           longitude: _posicaoAtual!.longitude,
           dataHora: agora,
+          firebaseKey: widget.entrega.firebaseKey, // ← adiciona essa linha
         ),
       );
 
@@ -201,7 +202,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
         borderRadius: BorderRadius.circular(14),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.06),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.06),
             blurRadius: 8,
             offset: const Offset(0, 2),
           ),
@@ -240,7 +241,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.08),
+            color: const Color(0xFF0F172A).withValues(alpha: 0.08),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -291,7 +292,9 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                         border: Border.all(color: Colors.white, width: 3),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF2563EB).withOpacity(0.4),
+                            color: const Color(
+                              0xFF2563EB,
+                            ).withValues(alpha: 0.4),
                             blurRadius: 8,
                             spreadRadius: 2,
                           ),
@@ -327,7 +330,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withOpacity(0.15),
+                              color: Colors.black.withValues(alpha: 0.15),
                               blurRadius: 8,
                               offset: const Offset(0, 2),
                             ),
@@ -358,7 +361,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withValues(alpha: 0.1),
                     blurRadius: 6,
                   ),
                 ],
@@ -407,7 +410,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 6,
                     ),
                   ],
@@ -449,7 +452,7 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                   borderRadius: BorderRadius.circular(10),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
+                      color: Colors.black.withValues(alpha: 0.1),
                       blurRadius: 6,
                     ),
                   ],
@@ -585,14 +588,14 @@ class _EdicaoScreenState extends State<EdicaoScreen> {
                 borderRadius: BorderRadius.circular(14),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withOpacity(0.06),
+                    color: const Color(0xFF0F172A).withValues(alpha: 0.06),
                     blurRadius: 8,
                     offset: const Offset(0, 2),
                   ),
                 ],
               ),
               child: DropdownButtonFormField<String>(
-                value: _status,
+                initialValue: _status,
                 decoration: InputDecoration(
                   prefixIcon: const Icon(
                     Icons.local_shipping_outlined,

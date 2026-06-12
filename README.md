@@ -1,6 +1,6 @@
 # 📦 Entregas App
 
-Aplicativo Flutter para registro de entregas com armazenamento local e rastreamento GPS em tempo real. Desenvolvido para motoristas que trabalham em locais sem acesso à internet.
+Aplicativo Flutter para registro de entregas com armazenamento local e rastreamento GPS em tempo real. Desenvolvido para motoristas que trabalham em locais sem acesso à internet, com sincronização automática com Firebase quando a conexão estiver disponível.
 
 ---
 
@@ -12,6 +12,8 @@ Aplicativo Flutter para registro de entregas com armazenamento local e rastreame
 - 🚚 **Carrinho animado** que se move conforme o GPS atualiza
 - 📏 **Linha tracejada** mostrando distância entre posição salva e posição atual
 - 💾 **Banco de dados local** (SQLite) — funciona sem internet
+- ☁️ **Sincronização automática** com Firebase Realtime Database
+- 🔄 **Modo offline** — salva localmente e sincroniza quando conectar
 - ✏️ **Editar** entregas já cadastradas
 - 🗑️ **Excluir** com swipe + confirmação
 - 🎨 **Interface moderna** com cores por status
@@ -28,6 +30,9 @@ Aplicativo Flutter para registro de entregas com armazenamento local e rastreame
 | `flutter_map` | ^7.0.2 | Mapa interativo |
 | `latlong2` | ^0.9.1 | Coordenadas geográficas |
 | `intl` | ^0.19.0 | Formatação de data/hora |
+| `firebase_core` | ^3.0.0 | Inicialização do Firebase |
+| `firebase_database` | ^11.0.0 | Realtime Database |
+| `connectivity_plus` | ^6.0.0 | Verificação de conexão |
 
 ---
 
@@ -37,6 +42,7 @@ Antes de rodar o projeto, certifique-se de ter instalado:
 
 - [Flutter SDK](https://flutter.dev/docs/get-started/install) — versão **3.10.0** ou superior
 - [Android Studio](https://developer.android.com/studio) com Android SDK
+- [Node.js](https://nodejs.org/en) — para o Firebase CLI
 - [Git](https://git-scm.com/)
 
 Verifique sua instalação:
@@ -61,13 +67,20 @@ cd entregas-app
 flutter pub get
 ```
 
-### 3. Configure as permissões (já incluídas no projeto)
+### 3. Configure o Firebase
 
-**Android** — `android/app/src/main/AndroidManifest.xml`:
-```xml
-<uses-permission android:name="android.permission.INTERNET"/>
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+O projeto já vem com o `firebase_options.dart` configurado. Se precisar reconfigurar:
+
+```bash
+# Instale o Firebase CLI
+npm install -g firebase-tools
+firebase login
+
+# Instale o FlutterFire CLI
+dart pub global activate flutterfire_cli
+
+# Configure o projeto
+flutterfire configure
 ```
 
 ### 4. Ative o Modo Desenvolvedor no Windows (se necessário)
@@ -80,14 +93,12 @@ start ms-settings:developers
 
 **Em dispositivo físico (recomendado):**
 ```bash
-# Ative a Depuração USB no celular, conecte o cabo e rode:
 flutter devices         # veja o ID do dispositivo
 flutter run -d <ID>
 ```
 
 **Em emulador Android:**
 ```bash
-# Abra um emulador no Android Studio, depois:
 flutter run -d emulator-5554
 ```
 
@@ -100,6 +111,7 @@ flutter run -d emulator-5554
 3. Vá em **Configurações → Opções do desenvolvedor**
 4. Ative **"Depuração USB"**
 5. Conecte o cabo USB e aceite a permissão no celular
+6. Selecione **"Transferência de arquivos"** quando aparecer a notificação USB
 
 ---
 
@@ -107,11 +119,13 @@ flutter run -d emulator-5554
 
 ```
 lib/
-├── main.dart                  # Entrada do app e configuração do tema
+├── main.dart                  # Entrada do app, inicialização do Firebase e tema
+├── firebase_options.dart      # Configurações do Firebase (gerado pelo FlutterFire CLI)
 ├── models/
-│   └── entrega.dart           # Modelo de dados com toMap() e fromMap()
+│   └── entrega.dart           # Modelo de dados com toMap(), toFirebaseMap() e fromMap()
 ├── database/
-│   └── db_helper.dart         # Configuração do SQLite e operações CRUD
+│   ├── db_helper.dart         # SQLite + lógica de sincronização com Firebase
+│   └── firebase_helper.dart   # Operações diretas no Realtime Database
 └── screens/
     ├── listagem_screen.dart   # Tela principal com lista de entregas
     ├── cadastro_screen.dart   # Tela de cadastro com mapa em tempo real
@@ -120,13 +134,13 @@ lib/
 
 ---
 
-## 🗄️ Estrutura do banco de dados
+## 🗄️ Estrutura do banco de dados SQLite
 
 **Tabela:** `entregas`
 
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
-| `id` | INTEGER (PK) | Identificador único |
+| `id` | INTEGER (PK) | Identificador único local |
 | `codigo` | TEXT | Código da entrega |
 | `destinatario` | TEXT | Nome do destinatário |
 | `endereco` | TEXT | Endereço de entrega |
@@ -134,6 +148,28 @@ lib/
 | `latitude` | REAL | Latitude no momento do registro |
 | `longitude` | REAL | Longitude no momento do registro |
 | `dataHora` | TEXT | Data e hora da última atualização |
+| `firebaseKey` | TEXT | Chave do registro no Realtime Database |
+| `sincronizado` | INTEGER | 0 = pendente, 1 = sincronizado |
+
+---
+
+## 🔄 Fluxo de sincronização
+
+```
+Usuário faz qualquer ação (inserir/editar/excluir)
+        ↓
+1. Salva no SQLite IMEDIATAMENTE
+   → app responde na hora, sem travar
+        ↓
+2. Em segundo plano → sincroniza com Firebase
+   ├── COM internet:
+   │   ├── Novo registro    → cria no Firebase com nova chave
+   │   ├── Registro editado → atualiza só esse registro no Firebase
+   │   └── Registro excluído → remove do Firebase
+   └── SEM internet:
+       → fica com sincronizado = 0
+       → quando abrir a lista com internet, sincroniza automaticamente
+```
 
 ---
 
@@ -158,6 +194,32 @@ O app usa **CartoDB** como provedor de tiles — gratuito, sem necessidade de AP
 5. Para **editar**, toque em qualquer entrega da lista
 6. Para **excluir**, deslize o card para a esquerda e confirme
 
+---
+
+## 🐛 Problemas comuns
+
+**`symlink support` error no Windows:**
+```bash
+start ms-settings:developers
+# Ative o Modo Desenvolvedor e reinicie o terminal
+```
+
+**GPS não funciona no emulador:**
+> Use um dispositivo físico para testar a geolocalização corretamente.
+
+**Mapa não carrega (403):**
+> Verifique a conexão com a internet. O mapa requer internet para carregar os tiles pela primeira vez.
+
+**`adb` não reconhecido:**
+```bash
+& "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" devices
+```
+
+**Celular não aparece nos dispositivos:**
+> Desconecte e reconecte o cabo USB, selecione "Transferência de arquivos" e aceite o popup de depuração USB no celular.
+
+---
+
 ## 👀 Visualizar o banco de dados
 
 ```bash
@@ -178,4 +240,6 @@ Abra o arquivo com o [DB Browser for SQLite](https://sqlitebrowser.org/dl/).
 - [sqflite — Persist data with SQLite](https://docs.flutter.dev/cookbook/persistence/sqlite)
 - [geolocator package](https://pub.dev/packages/geolocator)
 - [flutter_map package](https://pub.dev/packages/flutter_map)
+- [Firebase Realtime Database](https://firebase.google.com/docs/database)
+- [FlutterFire Documentation](https://firebase.flutter.dev/)
 - [CartoDB Basemaps](https://carto.com/basemaps/)

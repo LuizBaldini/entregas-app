@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "276526736564",
+    "firebase_url": "https://entregas-app-fa5d1-default-rtdb.firebaseio.com",
+    "project_id": "entregas-app-fa5d1",
+    "storage_bucket": "entregas-app-fa5d1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:276526736564:android:947fcaad657400a0c5a3e1",
+        "android_client_info": {
+          "package_name": "com.example.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDHE1OmTJsE0yn2xngdw33nNNBzmo7eJRQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
